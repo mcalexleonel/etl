@@ -1,0 +1,5 @@
+bucket/*
+env/*
+temp_files/*
+notebooks/*
+# etl_log

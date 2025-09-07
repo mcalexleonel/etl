@@ -1,0 +1,10 @@
+.env
+draf.py
+env/
+mainclass.py
+emails.py
+main2.py
+*.log
+temp_files
+__pycache__
+notebook/.ipynb_checkpoints/

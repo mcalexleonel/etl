@@ -1,0 +1,41 @@
+services:
+  etl:
+    build: .
+    container_name: morningstar-etl
+    depends_on:
+      - opensearch
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "python main.py --mode run-once"
+
+  opensearch:
+      image: opensearchproject/opensearch:2.12.0
+      ports:
+          - 9200:9200
+      environment:
+          - cluster.name=opensearch-cluster
+          - discovery.type=single-node
+          - node.name=opensearch
+          - discovery.seed_hosts=opensearch
+          - DISABLE_INSTALL_DEMO_CONFIG=true # Prevents execution of bundled demo script which installs demo certificates and security configurations to OpenSearch
+          - DISABLE_SECURITY_PLUGIN=true # Disables Security plugin
+      volumes:
+          - opensearch-data:/usr/share/opensearch/data
+
+  opensearch_dashboards:
+      image: opensearchproject/opensearch-dashboards:2.12.0
+      ports:
+          - 5601:5601 
+      environment:
+          - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+          - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+
+volumes:
+  opensearch-data:
